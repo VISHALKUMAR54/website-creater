@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent Interaction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="stylesheet" href="/css/chat.css">
+</head>
+<body class="bg-gray-900 text-white">
+    <div class="flex h-screen overflow-hidden">
+        <aside id="sidebar" class="w-64 bg-gray-950 border-r border-gray-800 flex flex-col">
+            <div class="p-4 border-b border-gray-800">
+                <button id="newChatBtn" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 px-4 rounded-lg font-medium flex items-center justify-center gap-2 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    New Chat
+                </button>
+            </div>
+
+            <div class="p-4">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="Search chats..." class="w-full bg-gray-800 text-white py-2 px-4 pl-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <svg class="w-5 h-5 absolute left-3 top-2.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-2" id="chatHistory">
+            </div>
+
+            <div class="p-4 border-t border-gray-800">
+                <div class="flex items-center gap-3 cursor-pointer hover:bg-gray-800 p-2 rounded-lg transition-all" id="profileBtn">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center font-bold" id="userAvatar">
+                        U
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-medium" id="userName">User</p>
+                        <p class="text-xs text-gray-400">View Profile</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col relative">
+            <div id="messagesContainer" class="flex-1 overflow-y-auto">
+                <div id="centeredMessageContainer" class="h-full flex items-center justify-center transition-all duration-500">
+                    <div class="w-full max-w-3xl px-4">
+                        <div class="text-center mb-8">
+                            <h1 class="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-blue-400 text-transparent bg-clip-text">
+                                Where should we begin?
+                            </h1>
+                            <p class="text-gray-400">Chat with AI or create amazing websites with multi-agent collaboration</p>
+                        </div>
+                        <div class="relative">
+                            <textarea id="centerMessageInput" placeholder="Ask anything or describe the website you want to create..." class="w-full bg-gray-800 text-white py-4 px-6 pr-14 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none" rows="3"></textarea>
+                            <button id="centerSendBtn" class="absolute right-3 bottom-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white p-2 rounded-lg transition-all">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="chatMessages" class="hidden max-w-4xl mx-auto px-4 py-8">
+                </div>
+
+                <div id="projectPlanView" class="hidden max-w-4xl mx-auto px-4 py-8">
+                    <div class="bg-gray-800 rounded-2xl p-8 shadow-2xl">
+                        <h2 class="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-400 to-blue-400 text-transparent bg-clip-text">Project Plan</h2>
+                        
+                        <div class="space-y-6">
+                            <div class="bg-gray-900 rounded-xl p-6 relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="text-sm font-medium text-gray-400">Project Title</label>
+                                    <button class="edit-btn text-purple-400 hover:text-purple-300">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <input type="text" id="projectTitle" class="w-full bg-gray-800 text-white text-xl font-bold py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" value="My Awesome Project">
+                            </div>
+
+                            <div class="bg-gray-900 rounded-xl p-6 relative">
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="text-sm font-medium text-gray-400">Project Flow</label>
+                                    <button class="edit-btn text-purple-400 hover:text-purple-300">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div id="projectFlow" class="space-y-2">
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-900 rounded-xl p-6 relative">
+                                <div class="flex items-center justify-between mb-4">
+                                    <label class="text-sm font-medium text-gray-400">Tech Stack</label>
+                                    <button class="edit-btn text-purple-400 hover:text-purple-300">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs text-gray-500 mb-2">Frontend</label>
+                                        <input type="text" id="techFrontend" class="w-full bg-gray-800 text-white py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" value="React">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-500 mb-2">Backend</label>
+                                        <input type="text" id="techBackend" class="w-full bg-gray-800 text-white py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" value="Flask">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-500 mb-2">Database</label>
+                                        <input type="text" id="techDatabase" class="w-full bg-gray-800 text-white py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" value="MongoDB">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="proceedBtn" class="w-full mt-8 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all shadow-lg hover:shadow-purple-500/50">
+                            Proceed with Development →
+                        </button>
+                    </div>
+                </div>
+
+                <div id="splitView" class="hidden h-full flex">
+                    <div class="w-1/3 border-r border-gray-800 flex flex-col">
+                        <div class="bg-gray-950 p-4 border-b border-gray-800">
+                            <h3 class="font-bold text-lg">Project Updates</h3>
+                        </div>
+                        <div id="projectMessages" class="flex-1 overflow-y-auto p-4">
+                        </div>
+                    </div>
+
+                    <div class="flex-1 flex flex-col">
+                        <div class="bg-gray-950 p-4 border-b border-gray-800 flex gap-2">
+                            <button id="codeTabBtn" class="px-6 py-2 bg-gray-800 text-white rounded-lg font-medium active-code-tab">Code</button>
+                            <button id="previewTabBtn" class="px-6 py-2 text-gray-400 rounded-lg font-medium hover:bg-gray-800 hover:text-white">Preview</button>
+                        </div>
+
+                        <div id="codeView" class="flex-1 overflow-y-auto p-4">
+                            <div class="space-y-4" id="codeFiles">
+                            </div>
+                        </div>
+
+                        <div id="previewView" class="hidden flex-1 bg-white">
+                            <iframe id="previewFrame" class="w-full h-full"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bottomMessageContainer" class="hidden border-t border-gray-800 bg-gray-900 p-4">
+                <div class="max-w-4xl mx-auto">
+                    <div class="relative">
+                        <textarea id="bottomMessageInput" placeholder="Type your message..." class="w-full bg-gray-800 text-white py-4 px-6 pr-14 rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none" rows="2"></textarea>
+                        <button id="bottomSendBtn" class="absolute right-3 bottom-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white p-2 rounded-lg transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/chat.js"></script>
+</body>
+</html>

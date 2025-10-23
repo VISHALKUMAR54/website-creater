@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent Interaction - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <div class="glass-effect rounded-2xl p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-white mb-2">Multi-Agent Interaction</h1>
+                <p class="text-gray-200">Creating Websites with Ease</p>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex bg-white bg-opacity-20 rounded-lg p-1">
+                    <button id="loginTab" class="flex-1 py-2 px-4 rounded-md text-white font-medium transition-all active-tab">
+                        Login
+                    </button>
+                    <button id="signupTab" class="flex-1 py-2 px-4 rounded-md text-white font-medium transition-all">
+                        Sign Up
+                    </button>
+                </div>
+            </div>
+
+            <div id="loginForm" class="form-container">
+                <form id="loginFormElement" class="space-y-4">
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">Email</label>
+                        <input type="email" id="loginEmail" required class="input-field w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="your@email.com">
+                    </div>
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">Password</label>
+                        <input type="password" id="loginPassword" required class="input-field w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-lg text-white font-medium">
+                        Login
+                    </button>
+                </form>
+            </div>
+
+            <div id="signupForm" class="form-container hidden">
+                <form id="signupFormElement" class="space-y-4">
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">Username</label>
+                        <input type="text" id="signupUsername" required class="input-field w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="John Doe">
+                    </div>
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">Email</label>
+                        <input type="email" id="signupEmail" required class="input-field w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="your@email.com">
+                    </div>
+                    <div>
+                        <label class="block text-white text-sm font-medium mb-2">Password</label>
+                        <input type="password" id="signupPassword" required class="input-field w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-lg text-white font-medium">
+                        Sign Up
+                    </button>
+                </form>
+            </div>
+
+            <div id="message" class="mt-4 hidden">
+                <p class="text-center text-sm"></p>
+            </div>
+        </div>
+
+        <p class="text-center text-white text-sm mt-6 opacity-75">
+            © 2025 Multi-Agent Interaction. All rights reserved.
+        </p>
+    </div>
+
+    <script src="/js/auth.js"></script>
+</body>
+</html>
