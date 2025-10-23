@@ -2,7 +2,7 @@ import os
 import json
 import uuid
 import traceback
-from typing import Dict, Annotated, TypedDict, Literal, Optional, Callable
+from typing import Dict, Annotated, TypedDict, Literal, Optional, Callable, List
 from datetime import datetime
 from dotenv import load_dotenv
 import requests
@@ -10,9 +10,9 @@ from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_excep
 from duckduckgo_search import DDGS
 from duckduckgo_search.exceptions import RatelimitException
 from langchain_groq import ChatGroq
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, BaseMessage
 from langchain_core.prompts import ChatPromptTemplate
-from langgraph.graph import StateGraph, END
+from langgraph.graph import StateGraph, END, add_messages
 from langgraph.checkpoint.memory import MemorySaver
 
 load_dotenv()
@@ -27,7 +27,7 @@ else:
     checkpointer = MemorySaver()
 
 class AgentState(TypedDict):
-    messages: Annotated[list, list]
+    messages: Annotated[List[BaseMessage], add_messages]
     next_agent: str
     current_task: str
     implementable: bool
