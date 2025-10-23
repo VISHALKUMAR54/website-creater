@@ -1,12 +1,16 @@
 const API_URL = window.location.origin;
-const socket = io(API_URL);
-
 const token = localStorage.getItem('token');
 const user = JSON.parse(localStorage.getItem('user') || '{}');
 
 if (!token || !user.user_id) {
     window.location.href = '/';
 }
+
+const socket = io(API_URL, {
+    auth: {
+        token: token
+    }
+});
 
 let currentChatId = null;
 let isProjectMode = false;
@@ -206,7 +210,6 @@ async function sendMessage(message) {
     if (!message.trim() || !currentChatId) return;
     
     socket.emit('send_message', {
-        user_id: user.user_id,
         chat_id: currentChatId,
         message: message.trim()
     });

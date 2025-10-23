@@ -124,9 +124,7 @@ You have two modes:
      "coder_node", "tester_node", "docs_node", or "end".
 """
 
-callback_function = None
-
-def supervisor_node(state: AgentState) -> Dict:
+def supervisor_node(state: AgentState, callback_function: Optional[Callable] = None) -> Dict:
     messages = state.get("messages", [])
     task = state.get("current_task", "")
 
@@ -196,7 +194,7 @@ def supervisor_node(state: AgentState) -> Dict:
         "current_task": task
     }
 
-def research_node(state: AgentState) -> Dict:
+def research_node(state: AgentState, callback_function: Optional[Callable] = None) -> Dict:
     task = state.get("current_task", "project")
     messages = state.get("messages", [])
     try:
@@ -224,7 +222,7 @@ Search results:
             "next_agent": "supervisor_node"
         }
 
-def planner_node(state: AgentState) -> Dict:
+def planner_node(state: AgentState, callback_function: Optional[Callable] = None) -> Dict:
     task = state.get("current_task", "")
     research = state.get("research", "")
     messages = state.get("messages", [])
@@ -285,7 +283,7 @@ Context:
             "next_agent": "supervisor_node"
         }
 
-def uiux_node(state: AgentState) -> Dict:
+def uiux_node(state: AgentState, callback_function: Optional[Callable] = None) -> Dict:
     task = state.get("current_task", "")
     plan = state.get("plan", "")
     messages = state.get("messages", [])
@@ -324,7 +322,7 @@ Return production-ready frontend code (HTML/CSS/JS or React Native if mobile).
             "next_agent": "supervisor_node"
         }
 
-def coder_node(state: AgentState) -> Dict:
+def coder_node(state: AgentState, callback_function: Optional[Callable] = None) -> Dict:
     task = state.get("current_task", "")
     plan = state.get("plan", "")
     frontend_code = state.get("design_ui", "")
@@ -380,7 +378,7 @@ Return production-ready backend code in a single file where reasonable, with com
             "next_agent": "supervisor_node"
         }
 
-def tester_node(state: AgentState) -> Dict:
+def tester_node(state: AgentState, callback_function: Optional[Callable] = None) -> Dict:
     website_code = state.get("website_code", "")
     task = state.get("current_task", "")
     messages = state.get("messages", [])
@@ -411,7 +409,7 @@ Return the optimized code.
             "next_agent": "supervisor_node"
         }
 
-def docs_node(state: AgentState) -> Dict:
+def docs_node(state: AgentState, callback_function: Optional[Callable] = None) -> Dict:
     optimized_code = state.get("optimized_code", "")
     task = state.get("current_task", "")
     messages = state.get("messages", [])
@@ -454,18 +452,20 @@ def router(state: AgentState) -> Literal[
     ]
     return next_agent if next_agent in allowed else END
 
-workflow = None
-graph = None
-
-if llm and checkpointer:
+def create_workflow_with_callback(callback: Callable):
+    def make_node_with_callback(node_func):
+        def wrapper(state):
+            return node_func(state, callback)
+        return wrapper
+    
     workflow = StateGraph(AgentState)
-    workflow.add_node("supervisor_node", supervisor_node)
-    workflow.add_node("research_node", research_node)
-    workflow.add_node("planner_node", planner_node)
-    workflow.add_node("uiux_node", uiux_node)
-    workflow.add_node("coder_node", coder_node)
-    workflow.add_node("tester_node", tester_node)
-    workflow.add_node("docs_node", docs_node)
+    workflow.add_node("supervisor_node", make_node_with_callback(supervisor_node))
+    workflow.add_node("research_node", make_node_with_callback(research_node))
+    workflow.add_node("planner_node", make_node_with_callback(planner_node))
+    workflow.add_node("uiux_node", make_node_with_callback(uiux_node))
+    workflow.add_node("coder_node", make_node_with_callback(coder_node))
+    workflow.add_node("tester_node", make_node_with_callback(tester_node))
+    workflow.add_node("docs_node", make_node_with_callback(docs_node))
 
     for node in [
         "supervisor_node", "research_node", "planner_node", "uiux_node",
@@ -487,7 +487,7 @@ if llm and checkpointer:
         )
 
     workflow.set_entry_point("supervisor_node")
-    graph = workflow.compile(checkpointer=checkpointer)
+    return workflow.compile(checkpointer=checkpointer) if checkpointer else workflow.compile()
 
 def initialize_agent_state(prompt: str) -> AgentState:
     return {
@@ -507,18 +507,16 @@ def initialize_agent_state(prompt: str) -> AgentState:
     }
 
 def run_agent_workflow(prompt: str, callback: Callable):
-    global callback_function
-    callback_function = callback
-    
-    if not graph:
+    if not llm or not checkpointer:
         callback("error", "Agent workflow not initialized. Please set GROQ_API_KEY.", is_final=True)
         return
     
     try:
+        graph = create_workflow_with_callback(callback)
         thread_id = str(uuid.uuid4())
         initial_state = initialize_agent_state(prompt)
         
-        sup_result = supervisor_node(initial_state)
+        sup_result = supervisor_node(initial_state, callback)
         if sup_result["next_agent"] == "end":
             return
         
@@ -530,5 +528,3 @@ def run_agent_workflow(prompt: str, callback: Callable):
         
     except Exception as e:
         callback("error", f"Workflow error: {str(e)}", is_final=True)
-    finally:
-        callback_function = None
