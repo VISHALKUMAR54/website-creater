@@ -1,0 +1,29 @@
+Goal:
+Build a complete AI-driven website creation system titled “Multi-Agent Interaction: Creating Websites with Ease” using Flask (Python attached file) as backend, html,css and js as frontend and localhost MongoDB as database, with a futuristic, real-time web interface.
+
+1. ui/ux (frontend) : 
+tech stack : html, css tailwind, js 
+->i want a chat interface same as many chatgpt, gemini, grok or many more, when no messages is there then message field should be in the center of the screen and when message/prompt is provided then message field should be gradually moved down and then messages should be shown in the top and responses as normally seen. in the left side there should be a profile button, new chat options, search button and a history button for seamless navigation and this block should be full visible when the button consisting logo is pressed there r 2 different scenarios: 
+i> when user is interacting normally as a chatting way then message field should be in the center and when message is sent then it should move down as mentioned earlier and if code is asked then provide a code block where code is provided and a copy button for copying the contents in the code block 
+ii> when user send a prompt for creating the website or a app for mobile, then similarly message field should be in the middle, when prompt is sent then message is moved down gradually and only plan of the project should be shown in the middle with the fields project title, project flow (step wise), tech stack (under tech stack there should be frontend, backend and database section) and a proceed button similar to firebase studio has also i need a edit icon with each field so that user can edit things if not proper and then sends the edited plan again to the agents. 
+once the plan is accepted and user enters the proceed button then window needs to split into 2 section, in the left side there should be a messaging section regarding the project feedbacks and updates and in the right side there should a section for code and preview. in the right side there should be a block with top left navigation with 2 buttons code and preview, when code is clicked then it should show the codes which is getting written in rea time and codes needs to be split into directories and files and in the top right corner there should be a option in the navigation bar for downloading the codes in zip format, and in the preview section preview of the generated project needs to be shown in real time and if there is any error which is occurred then it should automatically a button stating solve using the agents and when pressed it should be sent to the agent to solve the error 
+-> also make a login/signup page before going to the chat interface 
+-> each time the app is opened a new fresh chatting interface is to be shown. 
+
+2. database: using localhost of mongodb i want to create a db schema as follows, i want to create a main db names agentic workflow, under that i need nested collections denoting users id as name of the collections and under those collections i need nested collections which will be denoting the different chat id as user can make multiple new chat for chatting and under those i want to store user prompt/message and the response of the agents.
+
+🧩 MongoDB Schema
+Database name: agentic_workflow
+Structure:
+agentic_workflow
+ └── users
+      └── {user_id}
+           └── {chat_id}
+                ├── user_prompts
+                ├── agent_responses
+                └── metadata (timestamps, feedback, etc.)
+
+
+Each user_id is a collection.
+Each chat_id is a sub-collection.
+Store messages, agent steps, and project data in real-time.
